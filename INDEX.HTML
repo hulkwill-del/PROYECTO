@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Línea de Tiempo: Historia de los Videojuegos</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #e6e6e6;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            padding: 30px 0;
+            margin-bottom: 40px;
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 15px;
+            background: linear-gradient(90deg, #ff8a00, #e52e71);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            color: #a0a0a0;
+            max-width: 800px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+        
+        .timeline-container {
+            position: relative;
+            padding: 40px 0;
+        }
+        
+        /* Línea central */
+        .timeline-line {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 6px;
+            height: 100%;
+            background: linear-gradient(to bottom, #ff8a00, #e52e71);
+            border-radius: 3px;
+            box-shadow: 0 0 10px rgba(255, 138, 0, 0.5);
+        }
+        
+        /* Elementos de la línea de tiempo */
+        .timeline-item {
+            position: relative;
+            width: 45%;
+            margin-bottom: 80px;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease;
+        }
+        
+        .timeline-item.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .timeline-item:nth-child(odd) {
+            left: 0;
+            padding-right: 60px;
+            text-align: right;
+        }
+        
+        .timeline-item:nth-child(even) {
+            left: 55%;
+            padding-left: 60px;
+        }
+        
+        /* Punto en la línea */
+        .timeline-dot {
+            position: absolute;
+            width: 24px;
+            height: 24px;
+            background: #ff8a00;
+            border-radius: 50%;
+            top: 20px;
+            box-shadow: 0 0 0 6px rgba(255, 138, 0, 0.2), 0 0 15px rgba(255, 138, 0, 0.5);
+        }
+        
+        .timeline-item:nth-child(odd) .timeline-dot {
+            right: -12px;
+        }
+        
+        .timeline-item:nth-child(even) .timeline-dot {
+            left: -12px;
+        }
+        
+        /* Contenido de cada elemento */
+        .timeline-content {
+            background: rgba(30, 30, 46, 0.8);
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+            border-left: 4px solid #e52e71;
+            transition: transform 0.3s ease;
+        }
+        
+        .timeline-item:nth-child(even) .timeline-content {
+            border-left: none;
+            border-right: 4px solid #ff8a00;
+        }
+        
+        .timeline-content:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 25px rgba(0, 0, 0, 0.4);
+        }
+        
+        .timeline-year {
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #ff8a00;
+        }
+        
+        .timeline-title {
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+            color: #ffffff;
+        }
+        
+        .timeline-description {
+            font-size: 1rem;
+            line-height: 1.6;
+            color: #c0c0c0;
+        }
+        
+        .era-section {
+            text-align: center;
+            margin: 60px 0 40px;
+            padding: 20px;
+            background: rgba(255, 138, 0, 0.1);
+            border-radius: 10px;
+            border-left: 4px solid #ff8a00;
+            border-right: 4px solid #ff8a00;
+        }
+        
+        .era-title {
+            font-size: 1.8rem;
+            color: #ff8a00;
+            margin-bottom: 10px;
+        }
+        
+        .era-period {
+            font-size: 1.2rem;
+            color: #e52e71;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 30px 0;
+            margin-top: 40px;
+            color: #a0a0a0;
+            font-size: 0.9rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .timeline-line {
+                left: 30px;
+            }
+            
+            .timeline-item {
+                width: 100%;
+                left: 0 !important;
+                padding-right: 0 !important;
+                padding-left: 70px !important;
+                text-align: left !important;
+            }
+            
+            .timeline-item:nth-child(odd) .timeline-dot,
+            .timeline-item:nth-child(even) .timeline-dot {
+                left: 24px;
+                right: auto;
+            }
+            
+            .timeline-content {
+                border-left: 4px solid #ff8a00 !important;
+                border-right: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Historia de los Videojuegos</h1>
+            <p class="subtitle">Una línea de tiempo animada que recorre la evolución de los videojuegos desde sus inicios hasta la actualidad, destacando hitos tecnológicos, consolas y títulos que marcaron época.</p>
+        </header>
+        
+        <div class="timeline-container">
+            <div class="timeline-line"></div>
+            
+            <div class="era-section">
+                <h2 class="era-title">Los Orígenes (1950-1970)</h2>
+                <p class="era-period">Experimentos académicos y primeras máquinas</p>
+            </div>
+            
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <div class="timeline-year">1958</div>
+                    <h3 class="timeline-title">Tennis for Two</h3>
+                    <p class="timeline-description">Creado por William Higinbotham en un osciloscopio, es considerado uno de los primeros videojuegos interactivos.</p>
+                </div>
+            </div>
+            
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <div class="timeline-year">1962</div>
+                    <h3 class="timeline-title">Spacewar!</h3>
+                    <p class="timeline-description">Desarrollado en el MIT, fue el primer videojuego para computadora con amplia distribución entre la comunidad académica.</p>
+                </div>
+            </div>
+            
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <div class="timeline-year">1972</div>
+                    <h3 class="timeline-title">Magnavox Odyssey & Pong</h3>
+                    <p class="timeline-description">La Odyssey fue la primera consola doméstica. Pong de Atari popularizó los videojuegos en salones recreativos.</p>
+                </div>
+            </div>
+            
+            <div class="era-section">
+                <h2 class="era-title">La Edad de Oro (1978-1985)</h2>
+                <p class="era-period">Explosión creativa y popularización</p>
+            </div>
+            
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <div class="timeline-year">1978</div>
+                    <h3 class="timeline-title">Space Invaders</h3>
+                    <p class="timeline-description">Revolucionó la industria arcade y estableció el concepto de "high score" permanente.</p>
+                </div>
+            </div>
+            
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <div class="timeline-year">1980</div>
+                    <h3 class="timeline-title">Pac-Man</h3>
+                    <p class="timeline-description">El primer personaje icónico de los videojuegos, amplió el mercado hacia jugadoras femeninas.</p>
+                </div>
+            </div>
+            
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <div class="timeline-year">1985</div>
+                    <h3 class="timeline-title">NES & Super Mario Bros.</h3>
+                    <p class="timeline-description">Nintendo revive la industria tras el crash de 1983. Super Mario Bros. establece el estándar para juegos de plataformas.</p>
+                </div>
+            </div>
+            
+            <div class="era-section">
+                <h2 class="era-title">Era de los 16-Bits (1987-1995)</h2>
+                <p class="era-period">Guerra de consolas y avances tecnológicos</p>
+            </div>
+            
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <div class="timeline-year">1989</div>
+                    <h3 class="timeline-title">Game Boy</h3>
+                    <p class="timeline-description">Nintendo populariza el gaming portátil con Tetris incluido, vendiendo más de 118 millones de unidades.</p>
+                </div>
+            </div>
+            
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <div class="timeline-year">1991</div>
+                    <h3 class="timeline-title">Sonic the Hedgehog</h3>
+                    <p class="timeline-description">Sega desafía a Nintendo con su mascota y la consola Genesis/Mega Drive, iniciando la "guerra de consolas".</p>
+                </div>
+            </div>
+            
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <div class="timeline-year">1993</div>
+                    <h3 class="timeline-title">Doom</h3>
+                    <p class="timeline-description">Populariza los FPS y el modelo de distribución shareware, influyendo enormemente en el desarrollo de juegos para PC.</p>
+                </div>
+            </div>
+            
+            <div class="era-section">
+                <h2 class="era-title">Transición 3D (1994-2005)</h2>
+                <p class="era-period">Revolución tridimensional y online</p>
+            </div>
+            
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <div class="timeline-year">1994</div>
+                    <h3 class="timeline-title">PlayStation</h3>
+                    <p class="timeline-description">Sony entra al mercado con CD-ROM y atrae a desarrolladores terceros, dominando la generación de 32 bits.</p>
+                </div>
+            </div>
+            
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <div class="timeline-year">1996</div>
+                    <h3 class="timeline-title">Super Mario 64 & Pokémon</h3>
+                    <p class="timeline-description">Mario 64 establece el estándar para juegos 3D. Pokémon crea una franquicia multimedia global.</p>
+                </div>
+            </div>
+            
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <div class="timeline-year">2001</div>
+                    <h3 class="timeline-title">Xbox & Halo</h3>
+                    <p class="timeline-description">Microsoft entra al mercado consolero. Halo: Combat Evolved redefine los FPS en consolas.</p>
+                </div>
+            </div>
+            
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <div class="timeline-year">2004</div>
+                    <h3 class="timeline-title">World of Warcraft</h3>
+                    <p class="timeline-description">Populariza los MMORPG, alcanzando millones de suscriptores y creando un fenómeno cultural.</p>
+                </div>
+            </div>
+            
+            <div class="era-section">
+                <h2 class="era-title">Era Moderna (2006-Actualidad)</h2>
+                <p class="era-period">Movilidad, servicios y realidad virtual</p>
+            </div>
+            
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <div class="timeline-year">2006</div>
+                    <h3 class="timeline-title">Wii</h3>
+                    <p class="timeline-description">Nintendo expande el mercado con controles de movimiento, atrayendo a audiencias casuales y familias.</p>
+                </div>
+            </div>
+            
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <div class="timeline-year">2009</div>
+                    <h3 class="timeline-title">Angry Birds & Minecraft</h3>
+                    <p class="timeline-description">El gaming móvil despega con Angry Birds. Minecraft revoluciona los juegos independientes y la creatividad.</p>
+                </div>
+            </div>
+            
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <div class="timeline-year">2016</div>
+                    <h3 class="timeline-title">Pokémon GO</h3>
+                    <p class="timeline-description">Populariza la realidad aumentada y demuestra el potencial del gaming basado en ubicación.</p>
+                </div>
+            </div>
+            
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <div class="timeline-year">2020</div>
+                    <h3 class="timeline-title">Animal Crossing & Game Pass</h3>
+                    <p class="timeline-description">Animal Crossing se convierte en fenómeno social durante la pandemia. Xbox Game Pass populariza el modelo de suscripción.</p>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Línea de tiempo animada - Historia de los Videojuegos © 2023</p>
+        </footer>
+    </div>
+
+    <script>
+        // Animación de aparición de elementos al hacer scroll
+        document.addEventListener('DOMContentLoaded', function() {
+            const timelineItems = document.querySelectorAll('.timeline-item');
+            
+            // Función para verificar si un elemento está en el viewport
+            function isInViewport(element) {
+                const rect = element.getBoundingClientRect();
+                return (
+                    rect.top >= 0 &&
+                    rect.left >= 0 &&
+                    rect.bottom <= (window.innerHeight || document.documentElement.clientHeight) &&
+                    rect.right <= (window.innerWidth || document.documentElement.clientWidth)
+                );
+            }
+            
+            // Función para animar elementos al hacer scroll
+            function animateOnScroll() {
+                timelineItems.forEach(item => {
+                    if (isInViewport(item)) {
+                        item.classList.add('visible');
+                    }
+                });
+            }
+            
+            // Animación inicial para elementos ya visibles
+            animateOnScroll();
+            
+            // Event listener para el scroll
+            window.addEventListener('scroll', animateOnScroll);
+        });
+    </script>
+</body>
+</html>
